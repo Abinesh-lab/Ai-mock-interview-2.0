@@ -90,15 +90,15 @@ const StudentVideoInterviewPage = () => {
       setAnswerElapsedSec((prev) => prev + 1);
     }, 1000);
 
+    const handlePageExit = () => cleanupMediaAndSpeech();
+    window.addEventListener('pagehide', handlePageExit);
+    window.addEventListener('beforeunload', handlePageExit);
+
     return () => {
       clearInterval(timer);
-      stopWebcam();
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
+      window.removeEventListener('pagehide', handlePageExit);
+      window.removeEventListener('beforeunload', handlePageExit);
+      cleanupMediaAndSpeech();
     };
   }, [id]);
 
@@ -176,11 +176,35 @@ const StudentVideoInterviewPage = () => {
     }
   };
 
-  const stopWebcam = () => {
+  const cleanupMediaAndSpeech = () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.abort();
+      } catch {
+        try {
+          recognitionRef.current.stop();
+        } catch {}
+      }
+      recognitionRef.current = null;
+    }
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {}
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
     }
   };
+
+  const stopWebcam = cleanupMediaAndSpeech;
 
   const toggleCamera = () => {
     if (streamRef.current) {
@@ -261,17 +285,13 @@ const StudentVideoInterviewPage = () => {
       }
     }
 
-    if (!finalAnswer) {
-      finalAnswer = 'In my engineering project, I designed the system architecture to optimize latency and fault tolerance.';
-    }
-
     try {
       const res = await api.post(`/student/video-sessions/${id}/turn`, {
-        transcript: finalAnswer,
-        wpm: wpm || 125,
-        fillerCount,
+        transcript: finalAnswer || '',
+        wpm: finalAnswer ? wpm : 0,
+        fillerCount: finalAnswer ? fillerCount : 0,
         eyeContactPct,
-        durationSec: answerElapsedSec || 35,
+        durationSec: answerElapsedSec || 0,
       });
 
       if (res.data?.success && res.data.data) {
@@ -355,7 +375,7 @@ const StudentVideoInterviewPage = () => {
       </header>
 
       {/* Main Video Room Layout */}
-      <main className="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start relative">
+      <main className="flex-1 w-full p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start relative">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-lavender-soft blur-[150px] pointer-events-none rounded-full" />
 
         {/* Left Column: Large AI Interviewer Tile + Self-View Tile */}

@@ -7,6 +7,14 @@ const userSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    username: {
+      type: String,
+      unique: true,
+      sparse: true,
+      lowercase: true,
+      trim: true,
+      index: true,
+    },
     email: {
       type: String,
       required: true,
@@ -17,11 +25,12 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     role: {
       type: String,
-      enum: ['admin', 'company', 'student'],
+      enum: ['admin', 'company', 'student', 'teacher', 'superadmin'],
       required: true,
       default: 'student',
     },

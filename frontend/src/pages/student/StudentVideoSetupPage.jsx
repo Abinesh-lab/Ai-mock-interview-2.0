@@ -40,6 +40,7 @@ const StudentVideoSetupPage = () => {
 
   // Resume upload state
   const [uploadingResume, setUploadingResume] = useState(false);
+  const [resumeError, setResumeError] = useState('');
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -62,7 +63,13 @@ const StudentVideoSetupPage = () => {
     // Start camera & mic preview
     initHardwareCheck();
 
+    const handlePageExit = () => stopHardware();
+    window.addEventListener('pagehide', handlePageExit);
+    window.addEventListener('beforeunload', handlePageExit);
+
     return () => {
+      window.removeEventListener('pagehide', handlePageExit);
+      window.removeEventListener('beforeunload', handlePageExit);
       stopHardware();
     };
   }, []);
@@ -113,10 +120,17 @@ const StudentVideoSetupPage = () => {
   const stopHardware = () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
     }
     if (audioContextRef.current) {
       audioContextRef.current.close().catch(() => {});
+      audioContextRef.current = null;
     }
+    setCameraActive(false);
+    setMicActive(false);
   };
 
   const handleResumeUpload = async (e) => {
@@ -124,6 +138,7 @@ const StudentVideoSetupPage = () => {
     if (!file) return;
 
     setUploadingResume(true);
+    setResumeError('');
     const formData = new FormData();
     formData.append('resume', file);
 
@@ -136,11 +151,21 @@ const StudentVideoSetupPage = () => {
         if (profRes.data?.success) {
           setProfile(profRes.data.data);
         }
+      } else {
+        const msg = res.data?.message || 'Resume upload failed.';
+        setResumeError(msg);
+        alert(msg);
       }
     } catch (err) {
-      alert('Resume upload failed.');
+      const msg =
+        err.response?.data?.message ||
+        err.message ||
+        'Resume upload failed. Please check your connection and try again.';
+      setResumeError(msg);
+      alert(msg);
     } finally {
       setUploadingResume(false);
+      e.target.value = '';
     }
   };
 
@@ -174,7 +199,7 @@ const StudentVideoSetupPage = () => {
     <div className="flex min-h-screen bg-pageBg text-textMain selection:bg-brand selection:text-textMain">
       <Sidebar />
 
-      <main className="flex-1 p-6 sm:p-8 space-y-6 overflow-y-auto max-w-5xl relative">
+      <main className="flex-1 w-full p-4 sm:p-6 space-y-4 overflow-y-auto relative">
         <div className="absolute top-0 right-10 w-96 h-96 bg-lavender-soft blur-[120px] pointer-events-none rounded-full" />
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
@@ -369,6 +394,13 @@ const StudentVideoSetupPage = () => {
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-xs bg-sectionBg/90 p-4 text-center">
                     <Camera className="w-8 h-8 text-textMuted mb-2" />
                     <span>Camera disabled or unavailable</span>
+                    <button
+                      type="button"
+                      onClick={initHardwareCheck}
+                      className="mt-2 px-3 py-1 rounded-lg bg-[#E8FF47] text-[#111215] font-semibold text-[11px] hover:bg-[#D9F938] transition-colors"
+                    >
+                      Retry Camera &amp; Mic
+                    </button>
                   </div>
                 )}
                 <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-semibold flex items-center gap-1.5 border border-white/10">

@@ -46,6 +46,56 @@ html.dark {
     overflow-x: hidden;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    background-color: #FFFFFF;
+    color: #111215;
+    border-color: #E2E4EA;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range'])::placeholder,
+  textarea::placeholder {
+    color: #6B7280;
+    opacity: 1;
+  }
+
+  html.dark input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  html.dark textarea,
+  html.dark select {
+    background-color: #181A20;
+    color: #F5F5F7;
+    border-color: #2A2E39;
+  }
+
+  html.dark input:not([type='checkbox']):not([type='radio']):not([type='range'])::placeholder,
+  html.dark textarea::placeholder {
+    color: #8E929F;
+    opacity: 1;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+    -webkit-text-fill-color: #111215 !important;
+    caret-color: #111215;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  html.dark input:-webkit-autofill,
+  html.dark input:-webkit-autofill:hover,
+  html.dark input:-webkit-autofill:focus,
+  html.dark textarea:-webkit-autofill,
+  html.dark select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #181A20 inset !important;
+    -webkit-text-fill-color: #F5F5F7 !important;
+    caret-color: #F5F5F7;
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }
 
 /* Editorial Charcoal/Lavender gradient text (Light) -> Lemon/Lavender (Dark) */
@@ -61,14 +111,16 @@ html.dark .text-gradient-brand {
   -webkit-text-fill-color: transparent;
 }
 
-/* Lemon marker highlight for hero & headings */
+/* Clean highlighted text without background box/bar */
 .lemon-highlight {
-  background: linear-gradient(180deg, transparent 58%, rgba(232, 255, 71, 0.85) 58%);
-  padding: 0 4px;
+  background: none;
+  padding: 0;
+  color: #7C3AED;
 }
 
 html.dark .lemon-highlight {
-  background: linear-gradient(180deg, transparent 58%, rgba(232, 255, 71, 0.25) 58%);
+  background: none;
+  padding: 0;
   color: #E8FF47;
 }
 

@@ -122,15 +122,29 @@ const uploadResume = async (req, res, next) => {
     const fileBuffer = req.file.buffer;
 
     if (fileMime === 'application/pdf') {
-      const parsedPdf = await pdfParse(fileBuffer);
-      extractedText = parsedPdf.text || '';
+      try {
+        const parsedPdf = await pdfParse(fileBuffer);
+        extractedText = parsedPdf.text || '';
+      } catch (parseErr) {
+        return res.status(400).json({
+          success: false,
+          message: 'Failed to parse PDF. Please upload a valid, unencrypted PDF file.',
+        });
+      }
     } else if (
       fileMime.includes('word') ||
       fileMime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
       fileMime === 'application/msword'
     ) {
-      const parsedDoc = await mammoth.extractRawText({ buffer: fileBuffer });
-      extractedText = parsedDoc.value || '';
+      try {
+        const parsedDoc = await mammoth.extractRawText({ buffer: fileBuffer });
+        extractedText = parsedDoc.value || '';
+      } catch (parseErr) {
+        return res.status(400).json({
+          success: false,
+          message: 'Failed to parse Word document. Please upload a valid DOCX file.',
+        });
+      }
     } else {
       // Fallback text conversion
       extractedText = fileBuffer.toString('utf8');

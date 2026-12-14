@@ -155,13 +155,13 @@ const StudentDashboardPage = () => {
             </motion.div>
 
             {/* AI Coach Banner */}
-            <Card className="p-6 sm:p-8 bg-charcoal text-white border border-lavender/35 shadow-[0_0_30px_rgba(181,140,255,0.14)] flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/20 border border-lavender/50 text-lavender-deep text-xs font-semibold backdrop-blur-md">
-                  <Sparkles className="w-3.5 h-3.5 text-lavender-deep" />
+            <Card className="w-full p-6 rounded-2xl bg-[#FAF8FF] dark:bg-[#14161A] text-textMain border border-[#B58CFF]/35 shadow-[0_0_24px_rgba(181,140,255,0.12)] flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-2xl">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B58CFF]/15 border border-[#B58CFF]/40 text-[#7C4DFF] dark:text-[#B58CFF] text-xs font-semibold">
+                  <Sparkles className="w-3.5 h-3.5" />
                   <span>AI Learning Coach</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-textMain">
                   Personalized 7-Day Study Plan Available
                 </h2>
                 <p className="text-xs sm:text-sm text-textMuted leading-relaxed">

@@ -22,10 +22,10 @@
     "mammoth": "^1.8.0",
     "mongoose": "^8.6.2",
     "multer": "^1.4.5-lts.1",
+    "nodemailer": "^10.6.6",
     "pdf-parse": "^1.1.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.4"
   }
 }
-

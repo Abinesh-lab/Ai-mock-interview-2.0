@@ -1,314 +1,337 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Sparkles,
+  User,
+  Mail,
+  Lock,
+  KeyRound,
+  ArrowRight,
+  GraduationCap,
+  BookOpen,
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import Button from '../../components/common/Button';
-import { Sparkles, Lock, Mail, User, Building2, AlertCircle, Shield } from 'lucide-react';
+import ThemeToggle from '../../components/common/ThemeToggle';
+
+const ROLE_TABS = [
+  { id: 'student', label: 'Student', icon: GraduationCap },
+  { id: 'teacher', label: 'Teacher', icon: BookOpen },
+];
 
 const RegisterPage = () => {
+  const { sendSignupOtp, verifySignupOtp } = useAuth();
   const navigate = useNavigate();
-  const { register } = useAuth();
 
   const [role, setRole] = useState('student');
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    companyName: '',
-    industry: 'Technology',
-    college: '',
-    degree: '',
-  });
-
+  const [step, setStep] = useState('details'); // 'details' | 'otp'
+  const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [approvalNotice, setApprovalNotice] = useState('');
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
 
-  const handleSubmit = async (e) => {
+  const handleSendOtp = async (e) => {
     e.preventDefault();
-    setErrorMsg('');
-    setApprovalNotice('');
+    setError('');
+    setInfo('');
+    if (!name.trim() || !username.trim() || !email.trim() || password.length < 6) {
+      setError('Please fill all fields (password must be at least 6 characters).');
+      return;
+    }
     setLoading(true);
-
     try {
-      const result = await register({
-        ...formData,
+      const res = await sendSignupOtp({
+        email: email.trim(),
+        username: username.trim(),
         role,
       });
-
-      if (result?.requiresApproval) {
-        setApprovalNotice(
-          result.message ||
-            'Registration successful! Your company account is currently pending administrator verification. Once approved, you will be able to log in and create interview templates.'
-        );
-      } else {
-        navigate('/student');
-      }
+      setStep('otp');
+      setInfo(res.message || 'Verification OTP sent to your email.');
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || err.message || 'Registration failed. Please check your details.');
+      setError(err.response?.data?.message || err.message || 'Failed to send OTP.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyAndCreate = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (otp.trim().length !== 6) {
+      setError('Please enter the 6-digit OTP from your email.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await verifySignupOtp({
+        name: name.trim(),
+        username: username.trim(),
+        email: email.trim(),
+        password,
+        otp: otp.trim(),
+        role,
+      });
+      navigate('/student/dashboard');
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'OTP verification failed.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-pageBg text-textMain selection:bg-brand selection:text-charcoal">
-      {/* Left Charcoal Brand Panel */}
-      <div className="hidden lg:flex lg:col-span-5 bg-brand-panel border-r border-cardBorder text-white p-12 flex-col justify-between relative overflow-hidden">
-        {/* Ambient radial glows */}
-        <div className="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-lavender/15 blur-[100px] pointer-events-none" />
-        <div className="absolute -left-20 bottom-10 w-80 h-80 rounded-full bg-brand/10 blur-[90px] pointer-events-none" />
+    <div className="min-h-screen w-full grid lg:grid-cols-12 bg-pageBg text-textMain">
+      {/* Left Brand Panel */}
+      <div className="lg:col-span-6 relative flex flex-col justify-between p-6 sm:p-10 lg:p-14 xl:p-16 bg-[#111215] text-[#FFFFFF] border-b lg:border-b-0 lg:border-r border-[#272A30] overflow-hidden">
+        <div
+          className="pointer-events-none absolute -top-28 -left-28 w-96 h-96 rounded-full opacity-20 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #B58CFF 0%, transparent 70%)' }}
+        />
+        <div
+          className="pointer-events-none absolute -bottom-28 -right-20 w-96 h-96 rounded-full opacity-15 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #E8FF47 0%, transparent 70%)' }}
+        />
 
-        <div className="relative z-10">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand to-lavender flex items-center justify-center text-[#0E0F12] shadow-[0_0_20px_rgba(232,255,71,0.35)] group-hover:scale-105 transition-transform">
+        <div className="relative z-10 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-[#E8FF47] text-[#111215] flex items-center justify-center shadow-sm">
               <Sparkles className="w-5 h-5" />
             </div>
-            <span className="font-extrabold text-xl tracking-tight">
-              MockPrep <span className="text-gradient-brand">AI</span>
+            <span className="text-xl font-bold tracking-tight text-white">
+              MockPrep <span className="text-[#B58CFF]">AI</span>
             </span>
+          </Link>
+
+          <Link
+            to="/login"
+            className="text-xs font-semibold px-3.5 py-2 rounded-lg border border-[#272A30] text-[#D4D6DC] hover:text-white hover:border-[#B58CFF] transition-colors"
+          >
+            Sign in
           </Link>
         </div>
 
-        <div className="relative z-10 space-y-6 max-w-md">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lavender/15 border border-lavender/35 text-lavender-soft text-xs font-semibold backdrop-blur-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand animate-ping" />
-            Free Technical Preparation
-          </div>
-          <h2 className="text-3xl font-extrabold tracking-tight leading-snug">
-            Elevate your interview game with <span className="text-gradient-brand">continuous AI coaching</span>.
-          </h2>
-          <p className="text-sm text-textMuted leading-relaxed">
-            Create your account to unlock interactive speech drills, resume-anchored video questions, and our automated 7-day study plan.
+        <div className="relative z-10 my-12 lg:my-0">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#E8FF47]/15 text-[#E8FF47] border border-[#E8FF47]/30 mb-6">
+            Real Email OTP Verification
+          </span>
+          <h1 className="text-3xl sm:text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight text-white">
+            Create your free
+            <br />
+            <span className="text-[#B58CFF]">MockPrep AI account.</span>
+          </h1>
+          <p className="mt-4 text-sm sm:text-base text-[#A1A5B0] max-w-lg leading-relaxed">
+            New Student and Teacher accounts are verified with a real 6-digit code sent to your
+            email address.
           </p>
-
-          <div className="p-4 bg-sectionBg/80 rounded-xl border border-cardBorder text-xs text-textMuted space-y-2 backdrop-blur-sm">
-            <p className="font-semibold text-white flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-brand-bright" /> For Students:
-            </p>
-            <p>Immediate access to all course tracks, AI video room, and color-coded skill weakness radar.</p>
-            <p className="font-semibold text-white pt-2 flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-brand-bright" /> For Hiring Companies:
-            </p>
-            <p>Publish custom interview templates, generate AI question banks, and review top candidates.</p>
-          </div>
         </div>
 
-        <div className="relative z-10 text-xs text-textMuted flex items-center gap-2">
-          <Shield className="w-4 h-4 text-emerald-400" />
-          <span>Enterprise-grade security • Zero spam guarantee</span>
+        <div className="relative z-10 flex items-center justify-between text-xs text-[#7B808C]">
+          <span>© {new Date().getFullYear()} MockPrep AI</span>
+          <span>Charcoal • Lemon • Electric Lavender</span>
         </div>
       </div>
 
-      {/* Right Registration Form */}
-      <div className="lg:col-span-7 flex flex-col justify-center px-4 sm:px-10 lg:px-16 py-12 relative overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-brand/10 rounded-full blur-[120px] pointer-events-none" />
+      {/* Right Sign Up Form */}
+      <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-10 lg:p-14 xl:p-16 bg-pageBg">
+        <div className="flex items-center justify-end">
+          <ThemeToggle />
+        </div>
 
-        <div className="max-w-md w-full mx-auto space-y-8 relative z-10">
-          <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-textMain tracking-tight">
-              Create your account
-            </h1>
-            <p className="text-xs sm:text-sm text-textMuted">
-              Join thousands of candidates mastering technical and behavioral interviews.
+        <div className="w-full max-w-md mx-auto my-auto py-8">
+          <div className="mb-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-textMain tracking-tight">
+              Sign up free
+            </h2>
+            <p className="mt-1.5 text-sm text-textMuted">
+              {step === 'details'
+                ? 'Choose your role and enter your details to receive a verification OTP.'
+                : `Enter the 6-digit code sent to ${email}`}
             </p>
           </div>
 
-          {/* Account Role Selector with Motion */}
-          <div className="flex rounded-xl bg-sectionBg p-1 border border-cardBorder">
-            <button
-              type="button"
-              onClick={() => setRole('student')}
-              className={`relative flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold rounded-lg transition-colors z-10 ${
-                role === 'student' ? 'text-[#0E0F12]' : 'text-textMuted hover:text-textMain'
-              }`}
-            >
-              <User className="w-3.5 h-3.5 relative z-10" />
-              <span className="relative z-10">Student Candidate</span>
-              {role === 'student' && (
-                <motion.div
-                  layoutId="registerTabPill"
-                  className="absolute inset-0 bg-brand text-charcoal rounded-lg shadow-[0_0_15px_rgba(232,255,71,0.4)]"
-                  transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setRole('company')}
-              className={`relative flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold rounded-lg transition-colors z-10 ${
-                role === 'company' ? 'text-[#0E0F12]' : 'text-textMuted hover:text-textMain'
-              }`}
-            >
-              <Building2 className="w-3.5 h-3.5 relative z-10" />
-              <span className="relative z-10">Hiring Company</span>
-              {role === 'company' && (
-                <motion.div
-                  layoutId="registerTabPill"
-                  className="absolute inset-0 bg-brand text-charcoal rounded-lg shadow-[0_0_15px_rgba(232,255,71,0.4)]"
-                  transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                />
-              )}
-            </button>
+          <div className="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-sectionBg border border-borderCol mb-6">
+            {ROLE_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const active = role === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  disabled={step === 'otp'}
+                  onClick={() => {
+                    setRole(tab.id);
+                    setError('');
+                  }}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all ${
+                    active
+                      ? 'bg-[#111215] text-[#E8FF47] dark:bg-[#E8FF47] dark:text-[#111215] shadow-sm'
+                      : 'text-textMuted hover:text-textMain'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Pending Approval Notice */}
-          <AnimatePresence>
-            {approvalNotice && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                className="p-4 bg-amber-950/40 border border-amber-800/80 rounded-xl flex items-start gap-3 text-xs text-amber-200"
-              >
-                <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <p className="font-semibold text-textMain">Application Under Review</p>
-                  <p className="leading-relaxed">{approvalNotice}</p>
-                  <Link to="/login" className="inline-block mt-2 font-semibold text-lavender-deep hover:underline">
-                    Return to Login
-                  </Link>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Error Notice */}
-          <AnimatePresence>
-            {errorMsg && (
-              <motion.div
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                className="p-3.5 bg-red-950/40 border border-red-800/80 rounded-xl flex items-start gap-2.5 text-xs text-status-danger"
-              >
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{errorMsg}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Registration Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-textMain mb-1.5">Full Name</label>
-              <div className="relative">
-                <User className="w-4 h-4 text-textMuted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. Alex Chen"
-                  className="w-full pl-10 pr-4 py-2.5 text-sm bg-cardSurface border border-cardBorder text-textMain placeholder:text-textMuted/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-all shadow-inner"
-                />
-              </div>
+          {error && (
+            <div className="mb-4 p-3.5 rounded-xl bg-[#EF4444]/10 border border-[#EF4444]/30 text-[#EF4444] text-sm flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
             </div>
+          )}
 
-            <div>
-              <label className="block text-xs font-semibold text-textMain mb-1.5">Email Address</label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-textMuted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder={role === 'company' ? 'recruiter@company.com' : 'alex@university.edu'}
-                  className="w-full pl-10 pr-4 py-2.5 text-sm bg-cardSurface border border-cardBorder text-textMain placeholder:text-textMuted/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-all shadow-inner"
-                />
-              </div>
+          {info && (
+            <div className="mb-4 p-3.5 rounded-xl bg-[#B58CFF]/15 border border-[#B58CFF]/40 text-textMain text-sm flex items-start gap-2.5">
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#9E72FF]" />
+              <span>{info}</span>
             </div>
+          )}
 
-            <div>
-              <label className="block text-xs font-semibold text-textMain mb-1.5">Password</label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-textMuted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="password"
-                  required
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  placeholder="Minimum 6 characters"
-                  className="w-full pl-10 pr-4 py-2.5 text-sm bg-cardSurface border border-cardBorder text-textMain placeholder:text-textMuted/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-all shadow-inner"
-                />
-              </div>
-            </div>
-
-            {/* Conditional Role Fields */}
-            {role === 'student' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label className="block text-xs font-semibold text-textMain mb-1.5">College / Univ</label>
-                  <input
-                    type="text"
-                    value={formData.college}
-                    onChange={(e) => setFormData({ ...formData, college: e.target.value })}
-                    placeholder="e.g. Stanford University"
-                    className="w-full px-3.5 py-2.5 text-sm bg-cardSurface border border-cardBorder text-textMain placeholder:text-textMuted/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-all"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-textMain mb-1.5">Degree / Major</label>
-                  <input
-                    type="text"
-                    value={formData.degree}
-                    onChange={(e) => setFormData({ ...formData, degree: e.target.value })}
-                    placeholder="e.g. B.S. Computer Science"
-                    className="w-full px-3.5 py-2.5 text-sm bg-cardSurface border border-cardBorder text-textMain placeholder:text-textMuted/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-all"
-                  />
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label className="block text-xs font-semibold text-textMain mb-1.5">Company Name</label>
+          {step === 'details' ? (
+            <form onSubmit={handleSendOtp} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-textMuted mb-1">Full Name</label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-textMuted absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
-                    value={formData.companyName}
-                    onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                    placeholder="e.g. Stripe, Inc."
-                    className="w-full px-3.5 py-2.5 text-sm bg-cardSurface border border-cardBorder text-textMain placeholder:text-textMuted/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-all"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Alex Johnson"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-borderCol focus:outline-none focus:border-[#B58CFF]"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-textMain mb-1.5">Industry</label>
-                  <select
-                    value={formData.industry}
-                    onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
-                    className="w-full px-3.5 py-2.5 text-sm bg-cardSurface border border-cardBorder text-textMain rounded-xl focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand transition-all"
-                  >
-                    <option value="Technology">Technology</option>
-                    <option value="Fintech">Fintech</option>
-                    <option value="E-Commerce">E-Commerce</option>
-                    <option value="AI / Robotics">AI / Robotics</option>
-                    <option value="Healthcare">Healthcare</option>
-                  </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-textMuted mb-1">Username</label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-textMuted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    required
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="alex_j"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-borderCol focus:outline-none focus:border-[#B58CFF]"
+                  />
                 </div>
               </div>
-            )}
 
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              loading={loading}
-              className="w-full justify-center mt-2"
-            >
-              Complete Registration
-            </Button>
-          </form>
+              <div>
+                <label className="block text-xs font-semibold text-textMuted mb-1">Email</label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-textMuted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="alex@example.com"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-borderCol focus:outline-none focus:border-[#B58CFF]"
+                  />
+                </div>
+              </div>
 
-          {/* Footer link to Login */}
-          <div className="text-center pt-2">
-            <p className="text-xs text-textMuted">
-              Already have an account?{' '}
-              <Link to="/login" className="font-semibold text-lavender-deep hover:underline underline-offset-2">
-                Sign in
-              </Link>
-            </p>
-          </div>
+              <div>
+                <label className="block text-xs font-semibold text-textMuted mb-1">Password</label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-textMuted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-borderCol focus:outline-none focus:border-[#B58CFF]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-textMuted hover:text-textMain p-1"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#E8FF47] text-[#111215] hover:bg-[#D9F938] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+              >
+                {loading ? 'Sending OTP...' : 'Send OTP to Email'}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyAndCreate} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-textMuted mb-1">
+                  6-Digit Verification OTP
+                </label>
+                <div className="relative">
+                  <KeyRound className="w-4 h-4 text-textMuted absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="Enter 6-digit code"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-borderCol tracking-[0.3em] font-mono text-lg placeholder:tracking-normal placeholder:text-sm focus:outline-none focus:border-[#B58CFF]"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-[#E8FF47] text-[#111215] hover:bg-[#D9F938] transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+              >
+                {loading ? 'Verifying...' : 'Verify OTP & Create Account'}
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setStep('details');
+                  setOtp('');
+                  setError('');
+                  setInfo('');
+                }}
+                className="w-full py-2 text-xs font-semibold text-textMuted hover:text-textMain"
+              >
+                Edit details or resend OTP
+              </button>
+            </form>
+          )}
+
+          <p className="mt-6 text-center text-sm text-textMuted">
+            Already have an account?{' '}
+            <Link to="/login" className="font-semibold text-[#9E72FF] hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
+
+        <div className="text-center text-xs text-textMuted">
+          Real Email OTP verification powered by Nodemailer SMTP
         </div>
       </div>
     </div>

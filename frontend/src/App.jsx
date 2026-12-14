@@ -17,6 +17,9 @@ import ContactPage from './pages/public/ContactPage';
 import LoginPage from './pages/auth/LoginPage';
 import RegisterPage from './pages/auth/RegisterPage';
 
+// Superadmin Page
+import SuperadminDashboardPage from './pages/superadmin/SuperadminDashboardPage';
+
 // Admin Pages
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
@@ -77,7 +80,18 @@ function App() {
 
               {/* Auth Routes */}
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/superadmin-portal" element={<LoginPage initialSuperadmin={true} />} />
               <Route path="/register" element={<RegisterPage />} />
+
+              {/* Superadmin Control Center */}
+              <Route
+                path="/superadmin"
+                element={
+                  <ProtectedRoute allowedRoles={['superadmin']}>
+                    <SuperadminDashboardPage />
+                  </ProtectedRoute>
+                }
+              />
 
               {/* Admin Portal (Protected) */}
               <Route

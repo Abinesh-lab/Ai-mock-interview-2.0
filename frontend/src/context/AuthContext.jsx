@@ -46,8 +46,8 @@ export const AuthProvider = ({ children }) => {
     fetchCurrentUser();
   }, []);
 
-  const login = async (email, password, expectedRole) => {
-    const res = await api.post('/auth/login', { email, password, expectedRole });
+  const login = async (identifier, password, expectedRole) => {
+    const res = await api.post('/auth/login', { identifier, password, expectedRole });
     if (res.data?.success) {
       const { token: receivedToken, user: receivedUser, profile: receivedProfile } = res.data;
       localStorage.setItem('token', receivedToken);
@@ -58,6 +58,71 @@ export const AuthProvider = ({ children }) => {
       return receivedUser;
     }
     throw new Error(res.data?.message || 'Login failed.');
+  };
+
+  const sendOtp = async (email, role) => {
+    const res = await api.post('/auth/send-otp', { email, role });
+    if (res.data?.success) {
+      return res.data;
+    }
+    throw new Error(res.data?.message || 'Failed to send OTP.');
+  };
+
+  const verifyOtp = async (email, otp, role) => {
+    const res = await api.post('/auth/verify-otp', { email, otp, role });
+    if (res.data?.success) {
+      const { token: receivedToken, user: receivedUser } = res.data;
+      localStorage.setItem('token', receivedToken);
+      localStorage.setItem('user', JSON.stringify(receivedUser));
+      setToken(receivedToken);
+      setUser(receivedUser);
+      setProfile(null);
+      return receivedUser;
+    }
+    throw new Error(res.data?.message || 'OTP verification failed.');
+  };
+
+  const superadminLogin = async (username, password) => {
+    const res = await api.post('/auth/superadmin-login', { username, password });
+    if (res.data?.success) {
+      const { token: receivedToken, user: receivedUser } = res.data;
+      localStorage.setItem('token', receivedToken);
+      localStorage.setItem('user', JSON.stringify(receivedUser));
+      setToken(receivedToken);
+      setUser(receivedUser);
+      setProfile(null);
+      return receivedUser;
+    }
+    throw new Error(res.data?.message || 'Superadmin login failed.');
+  };
+
+  const sendSignupOtp = async ({ email, username, role }) => {
+    const res = await api.post('/auth/send-signup-otp', { email, username, role });
+    if (res.data?.success) {
+      return res.data;
+    }
+    throw new Error(res.data?.message || 'Failed to send verification OTP.');
+  };
+
+  const verifySignupOtp = async ({ name, username, email, password, otp, role }) => {
+    const res = await api.post('/auth/verify-signup-otp', {
+      name,
+      username,
+      email,
+      password,
+      otp,
+      role,
+    });
+    if (res.data?.success) {
+      const { token: receivedToken, user: receivedUser } = res.data;
+      localStorage.setItem('token', receivedToken);
+      localStorage.setItem('user', JSON.stringify(receivedUser));
+      setToken(receivedToken);
+      setUser(receivedUser);
+      setProfile(null);
+      return receivedUser;
+    }
+    throw new Error(res.data?.message || 'OTP verification failed.');
   };
 
   const register = async (userData) => {
@@ -111,7 +176,14 @@ export const AuthProvider = ({ children }) => {
     isAdmin: user?.role === 'admin',
     isCompany: user?.role === 'company',
     isStudent: user?.role === 'student',
+    isTeacher: user?.role === 'teacher',
+    isSuperadmin: user?.role === 'superadmin',
     login,
+    sendOtp,
+    verifyOtp,
+    sendSignupOtp,
+    verifySignupOtp,
+    superadminLogin,
     register,
     logout,
     refreshUser,

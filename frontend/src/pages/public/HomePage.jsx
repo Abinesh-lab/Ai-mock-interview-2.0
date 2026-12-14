@@ -133,7 +133,7 @@ const HomePage = () => {
       <section
         id="hero"
         ref={heroRef}
-        className="relative z-10 pt-24 pb-8 lg:pt-28 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex items-center"
+        className="relative z-10 pt-24 pb-8 lg:pt-28 lg:pb-12 px-4 sm:px-6 lg:px-10 xl:px-14 w-full flex items-center"
       >
         <motion.div
           style={shouldReduceMotion ? undefined : { y: heroY, opacity: heroOpacity }}
@@ -250,7 +250,7 @@ const HomePage = () => {
       </section>
 
       {/* Hairline Divider (Transparent — keeps ambient background 100% continuous) */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="h-px bg-gradient-to-r from-transparent via-lavender/35 to-transparent" />
       </div>
 
@@ -260,7 +260,7 @@ const HomePage = () => {
         ref={howItWorksRef}
         className="relative z-10 py-12 lg:py-16 bg-transparent"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
           <motion.div
             variants={fadeUp}
             initial="hidden"
@@ -365,12 +365,12 @@ const HomePage = () => {
       </section>
 
       {/* Hairline Divider */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="h-px bg-gradient-to-r from-transparent via-cardBorder to-transparent" />
       </div>
 
       {/* 5. Popular Courses Section */}
-      <section id="courses" className="relative z-10 py-12 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full bg-transparent">
+      <section id="courses" className="relative z-10 py-12 lg:py-16 px-4 sm:px-6 lg:px-10 xl:px-14 w-full bg-transparent">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div className="space-y-2">
             <Badge variant="lavender">Curated Tracks</Badge>
@@ -437,13 +437,13 @@ const HomePage = () => {
       </section>
 
       {/* Hairline Divider */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="h-px bg-gradient-to-r from-transparent via-lavender/35 to-transparent" />
       </div>
 
       {/* 6. About Us Section */}
       <section id="about" className="relative z-10 py-12 lg:py-16 bg-transparent overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {/* Left Column */}
             <motion.div
@@ -541,12 +541,12 @@ const HomePage = () => {
       </section>
 
       {/* Hairline Divider */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 xl:px-14">
         <div className="h-px bg-gradient-to-r from-transparent via-cardBorder to-transparent" />
       </div>
 
       {/* 7. Call To Action Banner */}
-      <section id="cta" className="relative z-10 py-12 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full bg-transparent">
+      <section id="cta" className="relative z-10 py-12 lg:py-16 px-4 sm:px-6 lg:px-10 xl:px-14 w-full bg-transparent">
         <motion.div
           variants={scaleIn}
           initial="hidden"

@@ -67,8 +67,8 @@ const Sidebar = () => {
   const navLinks = getNavLinks();
 
   return (
-    <aside className="w-[220px] shrink-0 min-h-screen bg-cardSurface border-r border-cardBorder flex flex-col justify-between select-none relative z-20">
-      <div>
+    <aside className="w-[220px] shrink-0 sticky top-0 h-screen bg-cardSurface border-r border-cardBorder flex flex-col justify-between select-none relative z-20 overflow-hidden">
+      <div className="flex flex-col flex-1 min-h-0">
         {/* Logo header + Theme Toggle */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-cardBorder bg-sectionBg">
           <NavLink to="/" className="flex items-center gap-2 group">
@@ -92,7 +92,7 @@ const Sidebar = () => {
         </div>
 
         {/* Navigation list with Motion layoutId */}
-        <nav className="p-3 space-y-1">
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
           {navLinks.map((item) => {
             const Icon = item.icon;
             const isActive = item.exact

@@ -223,8 +223,10 @@ You MUST output valid JSON with this exact structure:
       'Python', 'Django', 'Flask', 'SQL', 'PostgreSQL', 'Docker', 'Kubernetes',
       'AWS', 'Git', 'Java', 'Spring Boot', 'C++', 'Tailwind CSS', 'Redux', 'GraphQL'
     ];
+    const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     knownSkills.forEach((s) => {
-      if (new RegExp(`\\b${s}\\b`, 'i').test(text)) detectedSkills.push(s);
+      const pattern = new RegExp(`(?:^|[^a-zA-Z0-9_])${escapeRegex(s)}(?=$|[^a-zA-Z0-9_])`, 'i');
+      if (pattern.test(text)) detectedSkills.push(s);
     });
 
     const isData = /machine learning|python|pandas|numpy|tensorflow|data science/i.test(text);

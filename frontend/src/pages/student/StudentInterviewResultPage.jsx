@@ -49,7 +49,7 @@ const StudentInterviewResultPage = () => {
     <div className="flex min-h-screen bg-pageBg text-textMain selection:bg-brand selection:text-textMain">
       <Sidebar />
 
-      <main className="flex-1 p-6 sm:p-8 space-y-6 overflow-y-auto max-w-5xl relative">
+      <main className="flex-1 w-full p-6 sm:p-8 lg:p-10 space-y-6 overflow-y-auto relative">
         <div className="absolute top-0 right-10 w-96 h-96 bg-lavender-soft blur-[120px] pointer-events-none rounded-full" />
 
         {/* Header */}

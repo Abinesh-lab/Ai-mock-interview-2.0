@@ -70,7 +70,7 @@ const StudentWeakAreasPage = () => {
     <div className="flex min-h-screen bg-pageBg text-textMain selection:bg-brand selection:text-textMain">
       <Sidebar />
 
-      <main className="flex-1 p-6 sm:p-8 space-y-6 overflow-y-auto max-w-5xl relative">
+      <main className="flex-1 w-full p-6 sm:p-8 lg:p-10 space-y-6 overflow-y-auto relative">
         <div className="absolute top-0 right-10 w-96 h-96 bg-lavender-soft blur-[120px] pointer-events-none rounded-full" />
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
@@ -104,16 +104,21 @@ const StudentWeakAreasPage = () => {
         ) : (
           <div className="space-y-6 relative z-10">
             {/* AI Coach Card */}
-            <Card className="p-6 sm:p-8 bg-charcoal text-white border border-lavender/35 shadow-[0_0_30px_rgba(181,140,255,0.14)] space-y-4">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-lavender-deep" />
-                <h2 className="font-bold text-base text-white">MockPrep AI Learning Coach</h2>
+            <Card className="w-full p-6 rounded-2xl bg-[#FAF8FF] dark:bg-[#14161A] text-textMain border border-[#B58CFF]/35 shadow-[0_0_24px_rgba(181,140,255,0.12)] flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-2xl">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B58CFF]/15 border border-[#B58CFF]/40 text-[#7C4DFF] dark:text-[#B58CFF] text-xs font-semibold">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>AI Learning Coach</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-textMain">
+                  MockPrep AI Learning Coach
+                </h2>
+                <p className="text-xs sm:text-sm text-textMuted leading-relaxed">
+                  We have detected {progressData?.weak?.length || 0} skills currently performing below the 5.0 benchmark. Focusing your practice on these targeted areas yields the fastest hiring readiness improvement.
+                </p>
               </div>
-              <p className="text-xs sm:text-sm text-textMuted leading-relaxed max-w-2xl">
-                We have detected {progressData?.weak?.length || 0} skills currently performing below the 5.0 benchmark. Focusing your practice on these targeted areas yields the fastest hiring readiness improvement.
-              </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <Button
                   variant="primary"
                   icon={Calendar}
